@@ -274,9 +274,11 @@ export function App({ language }) {
               href={option.path}
               lang={option.code}
               hrefLang={option.code}
+              aria-label={option.label}
+              title={option.label}
               aria-current={option.code === language.code ? "page" : undefined}
             >
-              {option.label}
+              <img src={option.flag} alt="" width="26" height="17" />
             </a>
           ))}
         </nav>

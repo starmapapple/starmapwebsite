@@ -1,9 +1,9 @@
 const origin = "https://www.starmap.id";
 
 export const languages = [
-  { code: "en", label: "English", path: "/" },
-  { code: "zh-CN", label: "简体中文", path: "/zh/" },
-  { code: "id", label: "Bahasa Indonesia", path: "/id/" },
+  { code: "en", label: "English", flag: "/assets/flag-gb.svg", path: "/" },
+  { code: "zh-CN", label: "简体中文", flag: "/assets/flag-cn.svg", path: "/zh/" },
+  { code: "id", label: "Bahasa Indonesia", flag: "/assets/flag-id.svg", path: "/id/" },
 ];
 
 export function getLanguage(pathname) {
