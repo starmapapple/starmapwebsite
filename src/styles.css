@@ -96,13 +96,49 @@ a {
 .site-header {
   height: 151px;
   display: grid;
-  place-items: start center;
-  padding-top: 18px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: 18px clamp(20px, 4vw, 60px) 0;
   background: var(--page-bg);
 }
 
-.site-header a {
+.home-link {
+  grid-column: 2;
   display: block;
+}
+
+.language-nav {
+  justify-self: end;
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  font: 14px/1.2 "Barlow Medium", "Barlow", Arial, sans-serif;
+}
+
+.language-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  color: #c2c2c2;
+  white-space: nowrap;
+  text-underline-offset: 5px;
+}
+
+.language-nav a:hover,
+.language-nav a[aria-current="page"] {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.language-nav a[aria-current="page"] {
+  text-decoration-color: #e5753b;
+  text-decoration-thickness: 2px;
+}
+
+.language-nav a:focus-visible {
+  outline: 2px solid #e5753b;
+  outline-offset: -2px;
 }
 
 .brand-logo {
@@ -882,8 +918,20 @@ a {
 
 @media (max-width: 640px) {
   .site-header {
-    height: 96px;
-    padding-top: 19px;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    row-gap: 5px;
+    padding: 15px 12px 8px;
+  }
+
+  .home-link {
+    grid-column: auto;
+  }
+
+  .language-nav {
+    justify-self: center;
+    margin-top: 0;
   }
 
   .brand-logo {

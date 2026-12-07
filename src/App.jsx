@@ -8,6 +8,7 @@ import {
   productionItems,
   talentImages,
 } from "./data.js";
+import { languages, messages } from "./locales.js";
 
 const galleryArrow = "/assets/gallery-arrow.svg";
 
@@ -27,7 +28,7 @@ function chunk(items, size) {
   );
 }
 
-function Gallery({ images, label, variant = "portrait" }) {
+function Gallery({ images, label, text, variant = "portrait" }) {
   const trackRef = useRef(null);
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const isMosaic = variant === "portrait" || variant === "event";
@@ -48,7 +49,7 @@ function Gallery({ images, label, variant = "portrait" }) {
       <button
         className="gallery-control gallery-control--previous"
         type="button"
-        aria-label={`Previous ${label} image`}
+        aria-label={text.previous(label)}
         onClick={() => move(-1)}
       >
         <img src={galleryArrow} alt="" />
@@ -64,12 +65,12 @@ function Gallery({ images, label, variant = "portrait" }) {
                       <button
                         className="gallery-image-button"
                         type="button"
-                        aria-label={`Open ${label} image ${index + 1}`}
+                        aria-label={text.open(label, index + 1)}
                         onClick={() => setLightboxIndex(index)}
                       >
                         <img
                           src={image}
-                          alt={`${label} ${index + 1}`}
+                          alt={text.image(label, index + 1)}
                           loading={index > 3 ? "lazy" : "eager"}
                         />
                       </button>
@@ -86,13 +87,14 @@ function Gallery({ images, label, variant = "portrait" }) {
                 <figure className="gallery-item" key={image} tabIndex={title ? 0 : undefined}>
                   <img
                     src={image}
-                    alt={title || `${label} ${index + 1}`}
+                    alt={title || text.image(label, index + 1)}
+                    lang={title ? "id" : undefined}
                     loading={index > 3 ? "lazy" : "eager"}
                   />
                   {title && (
                     <figcaption className="gallery-hover-info">
                       <div>
-                        <h3>{title}</h3>
+                        <h3 lang="id">{title}</h3>
                         <p>{description}</p>
                       </div>
                     </figcaption>
@@ -104,7 +106,7 @@ function Gallery({ images, label, variant = "portrait" }) {
       <button
         className="gallery-control gallery-control--next"
         type="button"
-        aria-label={`Next ${label} image`}
+        aria-label={text.next(label)}
         onClick={() => move(1)}
       >
         <img src={galleryArrow} alt="" />
@@ -113,13 +115,14 @@ function Gallery({ images, label, variant = "portrait" }) {
         images={imageSources}
         index={lightboxIndex}
         label={label}
+        text={text}
         onChange={setLightboxIndex}
       />
     </div>
   );
 }
 
-function ImageLightbox({ images, index, label, onChange }) {
+function ImageLightbox({ images, index, label, text, onChange }) {
   const open = index !== null;
   const [zoomed, setZoomed] = useState(false);
 
@@ -163,7 +166,7 @@ function ImageLightbox({ images, index, label, onChange }) {
       className="image-lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={`${label} image, detailed view`}
+      aria-label={text.details(label)}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close();
       }}
@@ -172,7 +175,7 @@ function ImageLightbox({ images, index, label, onChange }) {
         className="lightbox-close"
         type="button"
         onClick={close}
-        aria-label="Close image"
+        aria-label={text.close}
       >
         ×
       </button>
@@ -180,7 +183,7 @@ function ImageLightbox({ images, index, label, onChange }) {
         className="lightbox-control lightbox-control--previous"
         type="button"
         onClick={() => move(-1)}
-        aria-label="Previous image"
+        aria-label={text.previousImage}
       >
         <img src={galleryArrow} alt="" />
       </button>
@@ -188,14 +191,14 @@ function ImageLightbox({ images, index, label, onChange }) {
         <button
           className="lightbox-zoom-button"
           type="button"
-          aria-label={zoomed ? "Zoom out image" : "Zoom in image"}
+          aria-label={zoomed ? text.zoomOut : text.zoomIn}
           aria-pressed={zoomed}
           onClick={() => setZoomed((current) => !current)}
         >
           <img
             className={zoomed ? "is-zoomed" : ""}
             src={images[index]}
-            alt={`${label} ${index + 1}`}
+            alt={text.image(label, index + 1)}
           />
         </button>
       </div>
@@ -203,7 +206,7 @@ function ImageLightbox({ images, index, label, onChange }) {
         className="lightbox-control lightbox-control--next"
         type="button"
         onClick={() => move(1)}
-        aria-label="Next image"
+        aria-label={text.nextImage}
       >
         <img src={galleryArrow} alt="" />
       </button>
@@ -211,7 +214,7 @@ function ImageLightbox({ images, index, label, onChange }) {
   );
 }
 
-function VideoModal({ open, onClose }) {
+function VideoModal({ open, onClose, text }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
@@ -232,14 +235,14 @@ function VideoModal({ open, onClose }) {
       className="video-modal"
       role="dialog"
       aria-modal="true"
-      aria-label="StarMap company video"
+      aria-label={text.companyVideo}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
       <div className="video-modal-panel">
         <button className="modal-close" type="button" onClick={onClose}>
-          Close video
+          {text.closeVideo}
         </button>
         <video src={brand.heroVideo} controls autoPlay playsInline />
       </div>
@@ -247,22 +250,40 @@ function VideoModal({ open, onClose }) {
   );
 }
 
-export function App() {
+export function App({ language }) {
   const [videoOpen, setVideoOpen] = useState(false);
+  const text = messages[language.code];
+  const localizedProduction = productionItems.map((item) => ({
+    ...item,
+    description: text.production.synopses[item.id],
+  }));
 
   return (
     <>
       <a className="skip-link" href="#main-content">
-        Skip to main content
+        {text.skip}
       </a>
       <header className="site-header">
-        <a href="#top" aria-label="StarMap home">
+        <a className="home-link" href="#top" aria-label={text.home}>
           <img className="brand-logo" src={brand.logo} alt="StarMap" />
         </a>
+        <nav className="language-nav" aria-label={text.language}>
+          {languages.map((option) => (
+            <a
+              key={option.code}
+              href={option.path}
+              lang={option.code}
+              hrefLang={option.code}
+              aria-current={option.code === language.code ? "page" : undefined}
+            >
+              {option.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       <main id="main-content">
-        <section className="hero" id="top" aria-label="StarMap introduction">
+        <section className="hero" id="top" aria-label={text.intro}>
           <video
             className="hero-video"
             src={brand.heroVideo}
@@ -278,27 +299,23 @@ export function App() {
         <section className="watch-panel">
           <button className="outline-button" type="button" onClick={() => setVideoOpen(true)}>
             <img src="/assets/play-icon.svg" alt="" />
-            Watch video
+            {text.watchVideo}
           </button>
-          <p>Innovating Retail and Advertising with Content</p>
+          <p>{text.tagline}</p>
         </section>
 
         <section className="content-section ecommerce-section">
-          <SectionHeading
-            id="ecommerce"
-            title="Ecommerce"
-            copy="Managing your ecommerce platforms with expertise and precision. From TikTok to Shopee, Tokopedia, and Lazada, we handle every detail to boost your online presence and sales."
-          />
+          <SectionHeading id="ecommerce" {...text.ecommerce} />
 
           <div className="service-list">
             {ecommerceServices.map((service) => (
-              <article className="service-row" key={service.title}>
+              <article className="service-row" key={service.id}>
                 <div className="service-image">
                   <img src={service.image} alt="" />
                 </div>
                 <div className="service-copy">
-                  <h3>{service.title}</h3>
-                  <p>{service.copy}</p>
+                  <h3>{text.services[service.id].title}</h3>
+                  <p>{text.services[service.id].copy}</p>
                 </div>
               </article>
             ))}
@@ -309,31 +326,15 @@ export function App() {
               <img src={brand.grupBeliLogo} alt="GrupBeli" />
             </a>
             <span className="accent-line" aria-hidden="true" />
-            <p>An affiliate ecommerce platform powered by AI</p>
+            <p>{text.grupbeli.tagline}</p>
           </div>
 
           <article className="grupbeli-detail">
             <div className="grupbeli-visual">
-              <img src={brand.grupBeliVisual} alt="GrupBeli commerce intelligence dashboard" />
+              <img src={brand.grupBeliVisual} alt={text.grupbeli.imageAlt} />
             </div>
             <div className="grupbeli-copy">
-              <p>
-                Grupbeli is an AI-driven e-commerce and supply chain platform. Using advanced
-                algorithms and big data, we deliver smart product selection, precise recommendations,
-                and efficient matching for merchants, brands, and channel partners.
-              </p>
-              <p>
-                Our AI decision engine tracks market trends, consumer preferences, price shifts, and
-                competitor moves in real time. It identifies potential bestsellers and generates
-                personalized assortments for different customer groups, improving accuracy while
-                cutting trial-and-error costs.
-              </p>
-              <p>
-                By integrating data from e-commerce platforms and social media, Grupbeli builds a full
-                product lifecycle system—from selection and listing to promotion, conversion, and
-                repurchase. With continuous AI learning and optimization, we help partners achieve
-                higher conversions and sustainable growth.
-              </p>
+              {text.grupbeli.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
           </article>
 
@@ -341,68 +342,41 @@ export function App() {
             className="grupbeli-heading agricultural-trade-heading"
             id="agricultural-trade"
           >
-            <h3>Agricultural Commodities Trading</h3>
+            <h3>{text.agriculture.title}</h3>
             <span className="accent-line" aria-hidden="true" />
-            <p>Connecting reliable agricultural supply with regional and global demand</p>
+            <p>{text.agriculture.tagline}</p>
           </div>
 
           <article className="grupbeli-detail">
             <div className="grupbeli-visual">
               <img
                 src={brand.agriculturalTradeVisual}
-                alt="Bulk corn and rice commodities at a grain export facility"
+                alt={text.agriculture.imageAlt}
               />
             </div>
             <div className="grupbeli-copy">
-              <p>
-                We facilitate large-scale agricultural commodity trading by connecting qualified
-                producers, processors, and buyers through a dependable regional supply network.
-                Our focus includes staple commodities such as rice, corn, soybeans, and other
-                essential agricultural products.
-              </p>
-              <p>
-                From supplier verification and quality coordination to pricing, documentation, and
-                logistics planning, we support each stage of the transaction with clear processes
-                and responsive communication.
-              </p>
-              <p>
-                By combining local market knowledge with efficient supply-chain execution, we help
-                partners secure consistent volumes, manage delivery requirements, and build
-                sustainable long-term trading relationships.
-              </p>
+              {text.agriculture.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
           </article>
         </section>
 
         <section className="content-section gallery-section production-section">
-          <SectionHeading
-            id="production"
-            title="Production Studio"
-            copy="Crafting visual masterpieces with cutting-edge technology and unparalleled artistry. From film to digital media, we bring visionary stories to life."
-          />
-          <Gallery images={productionItems} label="Production Studio" variant="landscape" />
+          <SectionHeading id="production" title={text.production.title} copy={text.production.copy} />
+          <Gallery images={localizedProduction} label={text.production.title} text={text.gallery} variant="landscape" />
         </section>
 
         <section className="content-section gallery-section talent-section">
-          <SectionHeading
-            id="talent"
-            title="Talent Management"
-            copy="Empowering creators with premium resources and unparalleled support. Our network nurtures talent, driving innovation and growth in the digital space."
-          />
-          <Gallery images={talentImages} label="Talent Management" />
+          <SectionHeading id="talent" {...text.talent} />
+          <Gallery images={talentImages} label={text.talent.title} text={text.gallery} />
         </section>
 
         <section className="content-section gallery-section events-section">
-          <SectionHeading
-            id="events"
-            title="Events"
-            copy="Creating unforgettable moments with bespoke events that captivate and enchant. From intimate gatherings to grand galas, we turn every occasion into a spectacular celebration."
-          />
-          <Gallery images={eventImages} label="Events" variant="event" />
+          <SectionHeading id="events" {...text.events} />
+          <Gallery images={eventImages} label={text.events.title} text={text.gallery} variant="event" />
         </section>
 
         <section className="content-section clients-section">
-          <SectionHeading id="clients" title="Our Clients" accent={false} />
+          <SectionHeading id="clients" title={text.clients} accent={false} />
           <div className="client-grid">
             {clients.map(([name, image]) => (
               <div className="client-card" key={name}>
@@ -413,16 +387,16 @@ export function App() {
         </section>
 
         <section className="content-section contact-section">
-          <SectionHeading id="contact" title="Contact Us" accent={false} />
+          <SectionHeading id="contact" title={text.contact} accent={false} />
           <p className="contact-email">
-            Email: <a href="mailto:admin@billboardid.com">admin@billboardid.com</a>
+            {text.email} <a href="mailto:admin@billboardid.com">admin@billboardid.com</a>
           </p>
           <a className="outline-button send-button" href="mailto:admin@billboardid.com">
-            Send
+            {text.send}
           </a>
           <div className="map-frame">
             <iframe
-              title="StarMap office location"
+              title={text.map}
               src={mapEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -436,7 +410,7 @@ export function App() {
         <p>© 2035 StarMap · PT SOSIAL KOMERSIL INDONESIA</p>
       </footer>
 
-      <VideoModal open={videoOpen} onClose={() => setVideoOpen(false)} />
+      <VideoModal open={videoOpen} onClose={() => setVideoOpen(false)} text={text} />
     </>
   );
 }
